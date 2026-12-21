@@ -47,7 +47,7 @@ module.exports = {
   // Freight partners (shippers and brokers)
   lanes:            { label: 'main lanes or regions served', value: null },
   fleetSize:        { label: 'number of trucks and trailers', value: null },
-  capacityNote:     { label: 'how to request capacity or a dedicated lane', value: null },
+  capacityNote:     { label: 'whether dedicated trucks or lanes are offered, and how to ask', value: null },
   paymentTerms:     { label: 'payment terms and factoring company (if any)', value: null },
   loadBoards:       { label: 'load boards or broker networks SK is on', value: null },
   carrierPacketContact: { label: 'who sends the carrier packet', value: null },
@@ -61,6 +61,13 @@ module.exports = {
   driverQualification: { label: 'how drivers are screened and qualified before hauling', value: null },
   maintenanceProgram: { label: 'how trucks are inspected and maintained', value: null },
   safetyStatement:  { label: 'owner-approved safety statement', value: null },
+  claimsContact:    { label: 'where cargo claims are sent (email or address)', value: null },
+  tariffContact:    { label: 'who sends rates, rules and practices on request', value: null },
+  // Hiring compliance
+  driverQuals:      { label: 'driver minimums (age 21+, CDL class, medical card, experience)', value: null },
+  employeeCount:    { label: 'number of employees (decides EEO poster and pay-range rules)', value: null },
+  ownerOperatorTerms: { label: 'owner-operator pay basis and chargebacks, exactly as in the lease', value: null },
+  ownerOperatorReqs:  { label: 'owner-operator equipment and authority requirements', value: null },
   // Dispatcher hiring (only shown if dispatcherHiring is true)
   dispatcherType:   { label: 'dispatcher role type (in-office, remote, full-time)', value: null },
   dispatcherLocation: { label: 'where the dispatcher job is based', value: null },
@@ -97,7 +104,7 @@ module.exports = {
   //   remote: false,                                                    // true only for remote jobs such as dispatch
   //   routes: 'Regional, Texas and neighboring states', homeTime: 'Home every weekend', equipment: '53-foot dry van',
   //   payMin: 0.60, payMax: 0.70, payUnit: 'MILE',                      // HOUR, DAY, WEEK, MONTH, YEAR or MILE (MILE shows on the page only)
-  //   payText: '60 to 70 cents per mile, paid weekly', benefits: 'Health insurance, paid time off',
+  //   payText: '60 to 70 cents per mile, paid weekly',  // REQUIRED pay range (some states require it), typical not best-case, backed in writing benefits: 'Health insurance, paid time off',
   //   requirements: ['Class A CDL', '1 year of tractor-trailer experience'],
   //   description: 'Full paragraph describing the job, written by the owner. It must describe the role, not repeat the title.' },
   jobs: [],
@@ -108,5 +115,9 @@ module.exports = {
   marketingTexts: false,       // true only if the company will send marketing texts
   verifyPagePublished: false,  // true once legal name, USDOT, phone and email domain match FMCSA
   credentialsConfirmed: false, // true once USDOT, MC, insurance and service area are confirmed
-  dispatcherHiring: false,     // true only if the company is actually hiring dispatchers; the page is preview-only until then
+  dispatcherHiring: false,
+  brokerAuthority: false,      // true only if SK holds broker authority. While false, the site never says broker, capacity partners or dispatch service.
+  ownerOperatorsHired: false,  // true only if SK leases owner-operators; publishes /careers/owner-operators
+  eeocPosterLink: false,       // true once headcount is confirmed (15+ employees); links EEOC "Know Your Rights" poster on /careers
+  claimsPagePublished: false,  // true once claimsContact is set; publishes /claims     // true only if the company is actually hiring dispatchers; the page is preview-only until then
 };

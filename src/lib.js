@@ -35,9 +35,9 @@ const callHref = () => has('phoneE164') ? `tel:${esc(F.phoneE164.value)}` : '/co
 const callLabel = () => has('phone') ? `Call us` : 'Contact us';
 
 const NAV = [['/careers','Drive for us'],['/freight-partners','Shippers &amp; brokers'],['/safety','Safety'],['/about','About'],['/contact','Contact']];
-const ALL = [['/','Home'],['/careers','Drive for us: start your application'],...(F.dispatcherHiring||PREVIEW?[['/careers/dispatchers','Dispatcher jobs']]:[]),['/quotes','Request a freight quote'],['/freight-partners','Shippers and brokers: become a load partner'],['/services','Services for shippers'],
+const ALL = [['/','Home'],['/careers','Drive for us: start your application'],...(F.dispatcherHiring||PREVIEW?[['/careers/dispatchers','Dispatcher jobs']]:[]),...(F.ownerOperatorsHired||PREVIEW?[['/careers/owner-operators','Owner-operators']]:[]),['/quotes','Request a freight quote'],['/freight-partners','Shippers and brokers: become a load partner'],['/services','Services for shippers'],
  ['/services/freight-transportation','Freight transportation'],['/services/logistics-coordination','Logistics coordination'],['/services/business-transportation','Business transportation'],
- ['/safety','Safety and compliance'],['/about','About SK Carriers'],['/contact','Contact'],['/privacy','Privacy policy'],['/privacy/applicants','Applicant privacy notice'],['/terms','Terms of use'],['/accessibility','Accessibility']];
+ ['/safety','Safety and compliance'],...(F.claimsPagePublished||PREVIEW?[['/claims','File a cargo claim']]:[]),['/about','About SK Carriers'],['/contact','Contact'],['/privacy','Privacy policy'],['/privacy/applicants','Applicant privacy notice'],['/terms','Terms of use'],['/accessibility','Accessibility']];
 const shipperPage = p => p === '/quotes' || p.startsWith('/services') || p === '/freight-partners';
 const ctaPair = (path, cls='btn btn-sm') => shipperPage(path)
  ? `<a class="${cls}" href="/quotes">${icon('quote')}Request a quote</a><a class="${cls}" href="${callHref()}">${icon('phone')}${callLabel()}</a>`
@@ -66,9 +66,9 @@ function footer(path){
 <div><a class="brand" href="/">${markLogo()}<span>${F.brandName}<small>${esc(F.descriptor)}</small></span></a>
 <ul><li>Quotes: ${mail(F.quotesEmail)}</li><li>General: ${mail(F.contactEmail)}</li><li>Phone:&nbsp;${phoneLink()}</li><li>${ph('address')}</li></ul></div>
 <nav aria-label="Drivers and shippers"><h2>Work with us</h2><ul>
-<li><a href="/careers">Drive for us</a></li>${F.dispatcherHiring||PREVIEW?'<li><a href="/careers/dispatchers">Dispatcher jobs</a></li>':''}<li><a href="/freight-partners">Shippers and brokers</a></li><li><a href="/quotes">Request a quote</a></li><li><a href="/services">Services</a></li></ul></nav>
+<li><a href="/careers">Drive for us</a></li>${F.dispatcherHiring||PREVIEW?'<li><a href="/careers/dispatchers">Dispatcher jobs</a></li>':''}${F.ownerOperatorsHired||PREVIEW?'<li><a href="/careers/owner-operators">Owner-operators</a></li>':''}<li><a href="/freight-partners">Shippers and brokers</a></li><li><a href="/quotes">Request a quote</a></li><li><a href="/services">Services</a></li></ul></nav>
 <nav aria-label="Company"><h2>Company</h2><ul>
-<li><a href="/about">About</a></li><li><a href="/safety">Safety and compliance</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/about">About</a></li><li><a href="/safety">Safety and compliance</a></li>${F.claimsPagePublished||PREVIEW?'<li><a href="/claims">Cargo claims</a></li>':''}<li><a href="/contact">Contact</a></li>
 ${F.verifyPagePublished ? '<li><a href="/verify">Verify us</a></li>' : '<!-- Verify us link: set verifyPagePublished in src/facts.js -->'}</ul></nav>
 <nav aria-label="Legal"><h2>Legal</h2><ul>
 <li><a href="/privacy">Privacy</a></li><li><a href="/privacy/applicants">Applicant privacy notice</a></li>

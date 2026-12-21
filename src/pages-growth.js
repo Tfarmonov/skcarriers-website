@@ -1,5 +1,5 @@
 // Pages added for freight partners (shippers and brokers), safety and compliance, and dispatcher hiring.
-const { F, esc, ph, LR, mail, phoneLink, page, hero, faq, has, icon, callHref, callLabel } = require('./lib');
+const { F, esc, ph, LR, mail, phoneLink, page, hero, faq, has, icon, callHref, callLabel, PREVIEW } = require('./lib');
 const { f, netlify } = require('./pages-forms');
 const SAFER = '<a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener">FMCSA company lookup</a>';
 const radios = (name, label, opts, req) => `<div class="field full"><fieldset class="choices-wrap"><legend class="label">${label}${req?' <span class="req" aria-hidden="true">*</span>':''}</legend><div class="choices">
@@ -7,11 +7,11 @@ ${opts.map((o,i)=>`<label class="choice"><input type="radio" id="${name}-${i}" n
 const SENSITIVE = 'Please do not include bank details, card numbers or tax IDs. We exchange setup documents by email after we confirm who you are.';
 
 // ---------- Freight partners: win loads from shippers and brokers ----------
-const partners = { path:'/freight-partners', title:'Freight Capacity for Shippers and Brokers | SK Carriers',
+const partners = { path:'/freight-partners', title:'Truckload Carrier for Shippers and Brokers | SK Carriers',
  desc:'Looking for a carrier you can verify? SK Carriers hauls for shippers and brokers. See our authority, equipment and lanes, request our carrier packet or send a load.',
  render(){ const list=[['/freight-partners','Shippers and brokers']]; return page({...this, crumbsList:list,
-  ld:[{"@context":"https://schema.org","@type":"Service","name":"Truckload freight capacity","serviceType":"Freight transportation","areaServed":has('serviceArea')?F.serviceArea.value:undefined,"url":F.siteUrl+'/freight-partners',"provider":{"@type":"Organization","name":F.brandName,"url":F.siteUrl+'/'}}],
-  body: hero({h1:'Capacity you can verify.', lead:`${F.brandName} is ${ph('operatingStatus')} hauling freight for shippers and brokers across ${ph('serviceArea')}. Check our details, request our carrier packet, or send us your lanes.`,
+  ld:[{"@context":"https://schema.org","@type":"Service","name":"Truckload freight transportation","serviceType":"Freight transportation","areaServed":has('serviceArea')?F.serviceArea.value:undefined,"url":F.siteUrl+'/freight-partners',"provider":{"@type":"Organization","name":F.brandName,"url":F.siteUrl+'/'}}],
+  body: hero({h1:'Your freight. Our trucks.', lead:`${F.brandName} is ${ph('operatingStatus')} hauling freight for shippers and brokers across ${ph('serviceArea')}. Check our details, request our carrier packet, or send us your lanes.`,
    extra:`<div class="btn-row"><a class="btn" href="#partner">${icon('quote')}Become a load partner</a><a class="btn btn-line" href="/quotes">Quote one load</a></div>`}) + `
 <section class="section"><div class="wrap"><div class="section-head"><h2>Why tender loads to us</h2><p>Everything below is something you can check. Details we have not confirmed yet are marked, never guessed.</p></div>
 <div class="grid g3">
@@ -27,8 +27,9 @@ const partners = { path:'/freight-partners', title:'Freight Capacity for Shipper
 <p class="muted">Certificate of insurance, W-9 and authority letter are sent on request as part of our carrier packet. We do not post them online.</p></div>
 <div><h2>For shippers: lanes and recurring freight</h2><ul class="checks">
 <li>Main lanes: ${ph('lanes')}</li><li>Freight we haul: ${ph('freightAccepted')}</li><li>Freight we do not haul: ${ph('freightRefused')}</li>
-<li>Contract or recurring rates: ${ph('recurringRates')}</li><li>Dedicated capacity: ${ph('capacityNote')}</li></ul>
-<p>Every rate and pickup is confirmed in writing before anything is booked.</p></div>
+<li>Contract or recurring rates: ${ph('recurringRates')}</li><li>Dedicated trucks or lanes: ${ph('capacityNote')}</li></ul>
+<p>Every rate and pickup is confirmed in writing before anything is booked. Our rates, rules and practices are available in writing on request from ${ph('tariffContact')}.</p>
+${F.brokerAuthority?'':'<!-- brokerAuthority is false: no broker, carrier-partner or dispatch-service content (see src/facts.js). -->'}</div>
 </div></section>
 <section class="section"><div class="wrap"><div class="head-block"><h2>How a new partnership starts</h2></div><ol class="steps">
 <li><h3>Send your lanes</h3><p>Use the form below or email ${mail(F.quotesEmail)} with lanes, freight and volume.</p></li>
@@ -60,6 +61,7 @@ ${f('message','Anything else',{type:'textarea',full:true,max:2000,hint:SENSITIVE
  ['How do I get your carrier packet?', `Email ${mail(F.contactEmail)} from your company email. We confirm who you are, then send it.`],
  ['What equipment do you run?', `${ph('equipment')}.`],
  ['Do you haul hazmat or other restricted freight?', `We do not haul ${ph('freightRefused')}.`],
+ ...(F.claimsPagePublished||PREVIEW?[['How do I report loss or damage?', 'See our <a href="/claims">cargo claims page</a> for what to send and how long each step takes.']]:[]),
  ['How do I check your safety record?', `Look up USDOT ${ph('usdot')} on the ${SAFER}. Our <a href="/safety">safety and compliance page</a> lists what we can share.`],
 ])}</div></section>`}); } };
 
@@ -106,6 +108,27 @@ const tyPartner = { path:'/thank-you/partner', title:'Partnership Request Receiv
 <li>We review your lanes and freight and reply within ${ph('responseTime')}.</li><li>We exchange setup paperwork by email after we confirm who you are.</li><li>Have a load now? <a href="/quotes">Request a quote</a> or email ${mail(F.quotesEmail)}.</li></ol>
 <div class="btn-row"><a class="btn" href="/">Back to the homepage</a></div></div></section>`}); } };
 
+// ---------- Cargo claims (49 CFR 370: acknowledge within 30 days, decide within 120 days) ----------
+const claims = { path:'/claims', title:'File a Cargo Claim for Loss or Damage | SK Carriers', preview:!F.claimsPagePublished,
+ desc:'How to file a cargo claim with SK Carriers for freight lost or damaged in transit: what to send, where to send it, and how long each step of the process takes.',
+ render(){ const list=[['/claims','Cargo claims']]; return page({...this, crumbsList:list, body: hero({h1:'File a cargo claim', lead:'If freight we hauled arrived damaged or did not arrive, send us a written claim. Here is what to include and what happens next.'}) + `
+<section class="section light"><div class="wrap split">
+<div><h2>What to send</h2><ul class="checks"><li>Your company name and contact details</li><li>The bill of lading number and pickup and delivery dates</li><li>What was lost or damaged, and the amount you are claiming</li><li>Delivery receipt with any exceptions noted, photos, and the invoice showing the value</li></ul>
+<p>Send it to ${ph('claimsContact')}. A claim must be in writing and must name a specific or determinable amount.</p></div>
+<div><h2>What happens next</h2><ol class="checks"><li>We acknowledge your claim in writing within 30 days of receiving it.</li><li>We pay, decline or make a firm offer within 120 days.</li><li>If it takes longer, we update you in writing every 60 days after that.</li></ol>
+<p class="muted">Time limits for filing are set by the bill of lading and federal law. ${LR()}</p></div>
+</div></section>`}); } };
+
+// ---------- Owner-operators (only if ownerOperatorsHired) ----------
+const ownerOps = { path:'/careers/owner-operators', title:'Owner-Operator Jobs: Lease On With SK Carriers', preview:!F.ownerOperatorsHired,
+ desc:'Owner-operator opportunities with SK Carriers: how pay and chargebacks work under our lease, the equipment we need, and how to ask about leasing on with us.',
+ render(){ const list=[['/careers','Careers'],['/careers/owner-operators','Owner-operators']]; return page({...this, crumbsList:list, body: hero({h1:'Owner-operators', lead:'Run your own truck under our authority. Everything below matches our written lease. If anything here differs from the lease, the lease is what counts.',
+  extra:`<div class="btn-row"><a class="btn" href="mailto:${F.contactEmail}?subject=Owner-operator%20inquiry">${icon('apply')}Ask about leasing on</a></div>`}) + `
+<section class="section"><div class="wrap split">
+<div><h2>Pay and chargebacks</h2><p>${ph('ownerOperatorTerms')}</p><p class="muted">You get the full written lease to review before you sign.</p></div>
+<div><h2>What we need</h2><ul class="checks"><li>${ph('ownerOperatorReqs')}</li><li>A valid CDL and medical certificate</li><li>A pre-employment drug test and Clearinghouse query before your first load</li></ul></div>
+</div></section>`}); } };
+
 // ---------- Job detail pages (one per real opening in F.jobs) ----------
 // Google job posting markup: required title, description, datePosted, hiringOrganization, jobLocation
 // (or jobLocationType TELECOMMUTE with applicantLocationRequirements). baseSalary only with HOUR/DAY/WEEK/MONTH/YEAR.
@@ -147,4 +170,4 @@ ${S?'':`<dt>Posted</dt><dd>${esc(j.datePosted)}</dd>`}</dl></div>
 <p class="muted">${F.brandName} considers all qualified applicants without regard to race, color, religion, sex, national origin, age, disability or any other characteristic protected by law. ${LR()}</p></div></section>`}); } }; };
 const jobPages = (F.jobs && F.jobs.length) ? F.jobs.map(jobPage) : [jobPage(SAMPLE_JOB)];
 
-module.exports = { partners, safety, dispatchers, tyPartner, jobPages };
+module.exports = { partners, safety, dispatchers, tyPartner, jobPages, claims, ownerOps };

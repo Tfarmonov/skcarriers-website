@@ -81,12 +81,13 @@ const servicesIndex = { path:'/services', title:'Freight Transportation and Logi
  desc:'Compare SK Carriers services: freight transportation, logistics coordination and business transportation. See what each covers and what we need to quote it.',
  render(){ return page({...this, crumbsList:[['/services','Services']], body: hero({eyebrow:'Services', h1:'Services', lead:`Three ways we can help. ${F.brandName} operates as ${ph('operatingStatus')}.`, list:[['/services','Services']]}) + `
 <section class="section light"><div class="wrap"><div class="grid g3">${SERVICES.map(([s,t,prob,ans],i)=>`<article class="card"><span class="stop">STOP 0${i+1}</span><h2 class="h3-size"><a href="/services/${s}">${t}</a></h2><p><strong>Best for:</strong> ${prob}</p><p>${ans}</p><a class="text-link" href="/services/${s}">${t} details &rarr;</a><br><a class="text-link" href="/quotes?service=${s}">Request a quote for ${t.toLowerCase()} &rarr;</a></article>`).join('')}</div></div></section>
-<section class="section"><div class="wrap"><div class="head-block"><h2>Same four steps for every service</h2></div>${steps()}</div></section>
+<section class="section"><div class="wrap"><div class="head-block"><h2>Same four steps for every service</h2></div>${steps()}
+<p class="muted center">Our rates, rules and practices are available in writing on request from ${ph('tariffContact')}.${F.claimsPagePublished||PREVIEW?' Need to report loss or damage? See <a href="/claims">cargo claims</a>.':''}</p></div></section>
 <section class="cta-band"><div class="wrap"><h2>Not sure which fits? Describe the shipment.</h2><a class="btn btn-gold" href="/quotes">Request a quote</a></div></section>`}); } };
 
 const SDETAIL = {
  'freight-transportation': { title:'Freight Transportation: Request a Load Quote | SK Carriers', desc:'Freight transportation from SK Carriers: send pickup, delivery and freight details, get a written rate, and have your load moved as scheduled. Request a quote.',
-   who:['Shippers with a load ready, or one coming up','Brokers looking for capacity on a lane'],
+   who:['Shippers with a load ready, or one coming up','Brokers who need a truck on a lane we run'],
    inc:['A review of your pickup, delivery and freight requirements','A written rate and pickup confirmation before booking',`Equipment: ${'%equipment%'}`,`Coverage: ${'%coverage%'}`],
    faq:[['Can you take my freight?',`We accept ${'%freightAccepted%'}. We do not accept ${'%freightRefused%'}.`],['Do you guarantee delivery dates?','Pickup and delivery times are agreed in writing for each shipment.']]},
  'logistics-coordination': { title:'Logistics Coordination for Shippers | SK Carriers', desc:'Logistics coordination from SK Carriers: we help plan shipment details, scheduling and transportation requirements with you before freight moves. Ask us.',
