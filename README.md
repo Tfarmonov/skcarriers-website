@@ -21,7 +21,7 @@ The preview prefixes every root-relative URL with `/skcarriers-website` and writ
 
 **One-time setup:** GitHub > Settings > Pages > Build and deployment > Source = **GitHub Actions**. Then run the "Pages preview" workflow from the Actions tab, or push to `main`.
 
-Design system: see `DESIGN.md`. The homepage is a driver-recruiting landing page with a lead form (Netlify form `driver-lead`, which goes to `/thank-you/careers`).
+Design system: see `DESIGN.md`. Shippers and brokers land on `/freight-partners` (Netlify form `partners`), and `/safety` lists registration, insurance and safety facts. `/careers/dispatchers` is built in the preview only until `dispatcherHiring` is set to true in `src/facts.js`. The same goes for `/careers/owner-operators` (`ownerOperatorsHired`) and `/claims` (`claimsPagePublished`). Real driving jobs go in the `jobs` list in `src/facts.js`. Each one gets its own page with Google job posting markup. The build fails if a job is expired, has no pay range, or uses age or citizenship wording. Keep `brokerAuthority` false unless SK holds broker authority: while it is false, no page may offer brokering, "capacity partners" or a dispatch service. The homepage is a driver-recruiting landing page with a lead form (Netlify form `driver-lead`, which goes to `/thank-you/careers`).
 
 ## Launch steps (live site)
 1. **Fill in facts:** put confirmed values in `src/facts.js`. Leave unknowns `null`, and never copy details from carriers with similar names. Flip switches only when the owner confirms them.
@@ -31,8 +31,8 @@ Design system: see `DESIGN.md`. The homepage is a driver-recruiting landing page
 5. **Test all three forms** on the live domain (below).
 
 ## Test forms (after each deploy)
-- Netlify UI > Forms: `driver-lead`, `quotes`, `contact` and `careers` must all be listed. Enable spam filtering.
-- Submit each form once with test data. Each should land on its own thank-you page (`/thank-you/quote`, `/thank-you/contact`, `/thank-you/careers`).
+- Netlify UI > Forms: `driver-lead`, `quotes`, `contact`, `careers` and `partners` must all be listed. Enable spam filtering.
+- Submit each form once with test data. Each should land on its own thank-you page (`/thank-you/quote`, `/thank-you/contact`, `/thank-you/careers`, `/thank-you/partner`).
 - Set form notifications to say "new submission" only. Do not attach full applications or resumes.
 - Field names changed from the old site (for example `full-name`, `pickup-location`), so old and new submissions show different columns.
 - Delete old submissions on a schedule. Netlify does not remove them.

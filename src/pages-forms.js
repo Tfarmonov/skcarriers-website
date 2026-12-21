@@ -1,4 +1,4 @@
-const { F, esc, ph, LR, mail, phoneLink, page, hero } = require('./lib');
+const { F, esc, ph, LR, mail, phoneLink, page, hero, PREVIEW } = require('./lib');
 const f = (id,label,{type='text',req=false,full=false,max=120,ac='',hint='',extra='',ph:pl=''}={}) =>
  `<div class="field${full?' full':''}"><label for="${id}">${label}${req?' <span class="req" aria-hidden="true">*</span>':''}</label>
 ${type==='textarea'?`<textarea id="${id}" name="${id}" maxlength="${max}"${req?' required':''}${hint?` aria-describedby="${id}-hint"`:''}${extra}></textarea>`
@@ -51,10 +51,14 @@ const careers = { path:'/careers', title:'CDL Driver Jobs: Start Your Applicatio
 <section class="section"><div class="wrap split">
 <div><h2>The job</h2><dl class="specs">
 <dt>Driver types</dt><dd>${ph('workerTypes')}</dd><dt>Based in</dt><dd>${ph('jobLocation')}</dd><dt>Routes</dt><dd>${ph('driverRoutes')}</dd><dt>Home time</dt><dd>${ph('homeTime')}</dd><dt>Equipment</dt><dd>${ph('driverEquipment')}</dd><dt>Pay</dt><dd>${ph('driverPay')}</dd><dt>Benefits</dt><dd>${ph('driverBenefits')}</dd></dl></div>
-<div><h2>Requirements</h2><ul class="checks"><li>${ph('driverReqs')}</li></ul>
+<div><h2>Requirements</h2><ul class="checks"><li>${ph('driverQuals')}</li><li>${ph('driverReqs')}</li><li>Authorized to work in the United States, with a valid CDL and medical certificate</li><li>Offers depend on a pre-employment drug test and a Drug and Alcohol Clearinghouse query</li></ul>
 <h2>How hiring works</h2><ol class="checks"><li>Start your application with the short form below.</li><li>We review it and contact you.</li><li>If we move forward, we will send you a separate, complete driver application through a secure system.</li></ol></div>
 </div></section>
-<section class="section light" id="apply"><div class="wrap form-layout">
+<section class="section light" aria-labelledby="open-title"><div class="wrap"><div class="section-head"><h2 id="open-title">Open positions</h2></div>
+<ul class="grid g3 job-list">${(F.jobs&&F.jobs.length) ? F.jobs.map(j=>`<li class="card"><h3><a href="/careers/${j.slug}">${esc(j.title)}</a></h3><p>${esc([j.remote?'Remote':[j.city,j.region].filter(Boolean).join(', '), j.routes].filter(Boolean).join(' · '))}</p><a class="text-link" href="/careers/${j.slug}">${esc(j.title)} details &rarr;</a></li>`).join('')
+ : `<li class="card"><h3>${ph('openPositions')}</h3><p>${PREVIEW?'<a href="/careers/sample-driver-job">See how a job page will look</a>':'Start an application below and we will contact you when a position fits.'}</p></li>`}
+${F.dispatcherHiring||PREVIEW ? '<li class="card"><h3><a href="/careers/dispatchers">Truck dispatcher jobs</a></h3><p>In-house dispatcher roles at SK Carriers.</p></li>' : ''}${F.ownerOperatorsHired||PREVIEW ? '<li class="card"><h3><a href="/careers/owner-operators">Owner-operator opportunities</a></h3><p>Lease on with your own truck.</p></li>' : ''}</ul></div></section>
+<section class="section" id="apply"><div class="wrap form-layout">
 <div class="form-card"><h2>Start your application</h2>${netlify('careers','/thank-you/careers',true)}
 <fieldset><legend>About you</legend><div class="fields">
 ${f('full-name','Full name',{req:true,ac:'name'})}${f('email','Email address',{type:'email',req:true,ac:'email',max:254})}
@@ -75,6 +79,7 @@ ${smsBox()}
 <p class="notice">This form tells us you are interested. It is not the formal driver application. If we move forward, we will send you a separate, complete driver application through a secure system.</p>
 <button class="btn btn-gold" type="submit">Submit application</button></form></div>
 <aside class="aside"><h2 class="h3-size">Equal opportunity</h2><p>${F.brandName} considers all qualified applicants without regard to race, color, religion, sex, national origin, age, disability or any other characteristic protected by law. ${LR()}</p>
+${F.eeocPosterLink?'<p><a href="https://www.eeoc.gov/poster" rel="noopener">Know Your Rights: workplace discrimination is illegal (EEOC poster)</a></p>':'<!-- EEOC poster link: set eeocPosterLink once headcount is confirmed (15+ employees) -->'}
 <h2 class="h3-size">Need an accommodation?</h2><p>If you need help applying because of a disability, contact ${ph('accommodationContact')}.</p>
 <p class="muted">Shipping freight? <a href="/quotes">Request a quote</a> instead.</p></aside>
 </div></section>`}); } };

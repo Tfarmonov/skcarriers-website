@@ -34,11 +34,11 @@ const icon = (n, cls='icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hi
 const callHref = () => has('phoneE164') ? `tel:${esc(F.phoneE164.value)}` : '/contact';
 const callLabel = () => has('phone') ? `Call us` : 'Contact us';
 
-const NAV = [['/careers','Drive for us'],['/services','Shippers'],['/about','About'],['/contact','Contact']];
-const ALL = [['/','Home'],['/careers','Drive for us: start your application'],['/quotes','Request a freight quote'],['/services','Services for shippers'],
+const NAV = [['/careers','Drive for us'],['/freight-partners','Shippers &amp; brokers'],['/safety','Safety'],['/about','About'],['/contact','Contact']];
+const ALL = [['/','Home'],['/careers','Drive for us: start your application'],...(F.dispatcherHiring||PREVIEW?[['/careers/dispatchers','Dispatcher jobs']]:[]),...(F.ownerOperatorsHired||PREVIEW?[['/careers/owner-operators','Owner-operators']]:[]),['/quotes','Request a freight quote'],['/freight-partners','Shippers and brokers: become a load partner'],['/services','Services for shippers'],
  ['/services/freight-transportation','Freight transportation'],['/services/logistics-coordination','Logistics coordination'],['/services/business-transportation','Business transportation'],
- ['/about','About SK Carriers'],['/contact','Contact'],['/privacy','Privacy policy'],['/privacy/applicants','Applicant privacy notice'],['/terms','Terms of use'],['/accessibility','Accessibility']];
-const shipperPage = p => p === '/quotes' || p.startsWith('/services');
+ ['/safety','Safety and compliance'],...(F.claimsPagePublished||PREVIEW?[['/claims','File a cargo claim']]:[]),['/about','About SK Carriers'],['/contact','Contact'],['/privacy','Privacy policy'],['/privacy/applicants','Applicant privacy notice'],['/terms','Terms of use'],['/accessibility','Accessibility']];
+const shipperPage = p => p === '/quotes' || p.startsWith('/services') || p === '/freight-partners';
 const ctaPair = (path, cls='btn btn-sm') => shipperPage(path)
  ? `<a class="${cls}" href="/quotes">${icon('quote')}Request a quote</a><a class="${cls}" href="${callHref()}">${icon('phone')}${callLabel()}</a>`
  : `<a class="${cls}" href="/careers#apply">${icon('apply')}Apply now</a><a class="${cls}" href="${callHref()}">${icon('phone')}${callLabel()}</a>`;
@@ -66,9 +66,9 @@ function footer(path){
 <div><a class="brand" href="/">${markLogo()}<span>${F.brandName}<small>${esc(F.descriptor)}</small></span></a>
 <ul><li>Quotes: ${mail(F.quotesEmail)}</li><li>General: ${mail(F.contactEmail)}</li><li>Phone:&nbsp;${phoneLink()}</li><li>${ph('address')}</li></ul></div>
 <nav aria-label="Drivers and shippers"><h2>Work with us</h2><ul>
-<li><a href="/careers">Drive for us</a></li><li><a href="/quotes">Request a quote</a></li><li><a href="/services">Services</a></li></ul></nav>
+<li><a href="/careers">Drive for us</a></li>${F.dispatcherHiring||PREVIEW?'<li><a href="/careers/dispatchers">Dispatcher jobs</a></li>':''}${F.ownerOperatorsHired||PREVIEW?'<li><a href="/careers/owner-operators">Owner-operators</a></li>':''}<li><a href="/freight-partners">Shippers and brokers</a></li><li><a href="/quotes">Request a quote</a></li><li><a href="/services">Services</a></li></ul></nav>
 <nav aria-label="Company"><h2>Company</h2><ul>
-<li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/about">About</a></li><li><a href="/safety">Safety and compliance</a></li>${F.claimsPagePublished||PREVIEW?'<li><a href="/claims">Cargo claims</a></li>':''}<li><a href="/contact">Contact</a></li>
 ${F.verifyPagePublished ? '<li><a href="/verify">Verify us</a></li>' : '<!-- Verify us link: set verifyPagePublished in src/facts.js -->'}</ul></nav>
 <nav aria-label="Legal"><h2>Legal</h2><ul>
 <li><a href="/privacy">Privacy</a></li><li><a href="/privacy/applicants">Applicant privacy notice</a></li>
@@ -86,8 +86,12 @@ function crumbLd(list){
   const items=[['/', 'Home'],...list];
   return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items.map((c,i)=>({"@type":"ListItem","position":i+1,"name":c[1],"item":F.siteUrl+(c[0]==='/'?'/':c[0])}))};
 }
-const orgLd = () => ({"@context":"https://schema.org","@type":"Organization","name":F.brandName,"url":F.siteUrl+'/',"email":F.contactEmail,
-  ...(has('legalName')?{legalName:F.legalName.value}:{}), ...(has('phoneE164')?{telephone:F.phoneE164.value}:{})});
+// Organization markup: only confirmed facts are added. sameAs lists the Google profile and social links once confirmed.
+const orgLd = () => { const same = [...(has('googleProfileUrl')?[F.googleProfileUrl.value]:[]), ...(Array.isArray(F.socialLinks.value)?F.socialLinks.value:[])];
+  return {"@context":"https://schema.org","@type":"Organization","name":F.brandName,"url":F.siteUrl+'/',"email":F.contactEmail,"logo":F.siteUrl+'/icon-512.png',
+  ...(has('legalName')?{legalName:F.legalName.value}:{}), ...(has('phoneE164')?{telephone:F.phoneE164.value}:{}),
+  ...(has('usdot')?{identifier:[{"@type":"PropertyValue","propertyID":"USDOT","value":F.usdot.value}, ...(has('mc')?[{"@type":"PropertyValue","propertyID":"MC","value":F.mc.value}]:[])]}:{}),
+  ...(has('serviceArea')?{areaServed:F.serviceArea.value}:{}), ...(same.length?{sameAs:same}:{})}; };
 
 function page({path, title, desc, body, noindex=false, crumbsList=null, conversion=null, ld=[], ogType='website'}){
   const url = F.siteUrl + (path==='/'?'/':path);

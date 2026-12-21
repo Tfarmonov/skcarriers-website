@@ -41,6 +41,7 @@ const terms = legal('/terms','Website Terms of Use and Quote Requests | SK Carri
 <h2>Using this site</h2><p>By using www.skcarriers.com you agree to these terms. If you do not agree, please do not use the site.</p>
 <h2>Quote requests</h2><p>Submitting a quote request does not book a shipment or create a contract. Rates and acceptance are confirmed in writing.</p>
 <h2>Shipments</h2><p>Each shipment is governed by its own documents, such as the rate confirmation and bill of lading. Cargo claims and liability limits are set by those documents and applicable law, not by this website.</p>
+<h2>Rates and rules</h2><p>Our rates, rules and practices that apply to a shipment are available in writing on request from ${ph('tariffContact')}.</p>
 <h2>Website content</h2><p>We try to keep information on this site accurate, but it may change without notice and is provided for general information only.</p>
 <h2>Impersonation</h2><p>Only trust requests that you can confirm through our published contact details. Report suspected impersonation to ${mail(F.contactEmail)}.</p>
 <h2>Governing law</h2><p>${ph('governingState')}.</p>
@@ -62,7 +63,7 @@ const verify = { path:'/verify', title:'Verify SK Carriers: Official Details and
 <p>Check these against FMCSA's own record: <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener">FMCSA company lookup</a>.</p></div>
 <div><h2>How we operate</h2><ul class="checks"><li>${ph('verifyStatements')}</li></ul>
 <h2>Carrier packet</h2><p>We do not post insurance certificates, W-9s or authority letters online. Email ${mail(F.contactEmail)} to request our carrier packet. We confirm who you are before we send it.</p>
-<h2>Report an impersonator</h2><p>If someone contacts you claiming to be ${F.brandName} and something seems wrong, do not act on it. Email ${mail(F.contactEmail)} with the subject "Impersonation report"${has('phone')?` or call ${phoneLink()}`:''}.</p></div>
+<h2>Report an impersonator</h2><p>If someone contacts you claiming to be ${F.brandName} and something seems wrong, do not act on it. Email ${mail(F.contactEmail)} with the subject "Impersonation report"${has('phone')?` or call ${phoneLink()}`:''}. You can also report fraud to the <a href="https://www.oig.dot.gov/hotline" rel="noopener">U.S. DOT Inspector General hotline</a>.</p></div>
 </div></section>`}); } };
 
 const thanks = (slug, conv, title, desc, h1, steps) => ({ path:'/thank-you/'+slug, title, desc, noindex:true, conversion:conv,
