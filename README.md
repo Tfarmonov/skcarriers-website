@@ -21,15 +21,17 @@ The preview prefixes every root-relative URL with `/skcarriers-website` and writ
 
 **One-time setup:** GitHub > Settings > Pages > Build and deployment > Source = **GitHub Actions**. Then run the "Pages preview" workflow from the Actions tab, or push to `main`.
 
+Design system: see `DESIGN.md`. The homepage is a driver-recruiting landing page with a lead form (Netlify form `driver-lead`, which goes to `/thank-you/careers`).
+
 ## Launch steps (live site)
 1. **Fill in facts:** put confirmed values in `src/facts.js`. Leave unknowns `null`, and never copy details from carriers with similar names. Flip switches only when the owner confirms them.
 2. **Legal review:** the company's lawyer reviews every `[LEGAL REVIEW]` draft (privacy, applicant notice, terms, accessibility, quote notice, EEO). Replace the drafts with approved text in `src/`.
-3. **Pass the launch check:** `node src/build.js --check-launch` rebuilds `site/` and exits non-zero while any `[CONFIRM: ...]` or `[LEGAL REVIEW]` marker is left, listing each one. It is not run in the preview workflow.
+3. **Pass the launch check:** `node src/build.js --check-launch` rebuilds `site/` and exits non-zero while any `[CONFIRM: ...]`, `[PLACEHOLDER: ...]` or `[LEGAL REVIEW]` marker is left, listing each one. It is not run in the preview workflow.
 4. **Commit `site/`** and connect the repo to the existing Netlify site (publish directory `site`, no build command).
 5. **Test all three forms** on the live domain (below).
 
 ## Test forms (after each deploy)
-- Netlify UI > Forms: `quotes`, `contact` and `careers` must all be listed. Enable spam filtering.
+- Netlify UI > Forms: `driver-lead`, `quotes`, `contact` and `careers` must all be listed. Enable spam filtering.
 - Submit each form once with test data. Each should land on its own thank-you page (`/thank-you/quote`, `/thank-you/contact`, `/thank-you/careers`).
 - Set form notifications to say "new submission" only. Do not attach full applications or resumes.
 - Field names changed from the old site (for example `full-name`, `pickup-location`), so old and new submissions show different columns.

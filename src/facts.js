@@ -55,6 +55,7 @@ module.exports = {
   governingState:   { label: 'governing law state', value: null },
   officialEmailDomain: { label: 'official email domain (as on the FMCSA record)', value: null },
   verifyStatements: { label: 'owner-approved anti-fraud statements', value: null },
+  heroPhoto:        { label: 'hero photo (src/static/assets/img/hero.jpg, with permission)', value: null },
   ga4Id:            { label: 'GA4 ID', value: null },
 
   // ---- Switches (keep false until the owner confirms) ----

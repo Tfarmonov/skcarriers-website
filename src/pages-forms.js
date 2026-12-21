@@ -70,7 +70,7 @@ ${f('additional-information','Additional information',{type:'textarea',full:true
 ${F.resumeUploadEnabled?'':'<p class="hint full">No resume needed now. If we move forward, we will ask for one through a secure system.</p>'}
 ${smsBox()}
 </div></fieldset>
-<div class="field"><label class="consent" for="consent"><input type="checkbox" id="consent" name="consent" value="yes" required data-required-msg="Please tick this box so we can review your application."> <span>I agree that SK Carriers may use the information I submit to evaluate my application and contact me about employment opportunities. <span class="req" aria-hidden="true">*</span></span></label>
+<div class="field"><label class="consent" for="consent"><input type="checkbox" id="consent" name="consent" value="yes" required data-summary="Consent" data-required-msg="Please tick this box so we can review your application."> <span>I agree that SK Carriers may use the information I submit to evaluate my application and contact me about employment opportunities. <span class="req" aria-hidden="true">*</span></span></label>
 <span class="hint">Read our <a href="/privacy">Privacy policy</a> and <a href="/privacy/applicants">Applicant privacy notice</a>.</span><span class="field-error" aria-live="polite"></span></div>
 <p class="notice">This form tells us you are interested. It is not the formal driver application. If we move forward, we will send you a separate, complete driver application through a secure system.</p>
 <button class="btn btn-gold" type="submit">Submit application</button></form></div>
@@ -97,4 +97,4 @@ ${f('message','Message',{type:'textarea',req:true,full:true,max:3000,hint:SENSIT
 <p><strong>Need a rate?</strong> The <a href="/quotes">quote form</a> gets it to the right person faster.</p>
 <p><strong>Looking to drive?</strong> <a href="/careers">Start your application</a>.</p></aside>
 </div></section>`}); } };
-module.exports = { quotes, careers, contact };
+module.exports = { quotes, careers, contact, f, netlify };

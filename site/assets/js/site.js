@@ -3,18 +3,35 @@
   var root = document.documentElement;
   root.classList.remove('no-js'); root.classList.add('js');
 
-  // Mobile menu
-  var toggle = document.querySelector('.nav-toggle'), nav = document.getElementById('site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Close' : 'Menu';
+  // Header dropdowns (search + menu are <details>): one open at a time, close on Escape or outside click.
+  var drops = document.querySelectorAll('.tools details');
+  drops.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) { drops.forEach(function (o) { if (o !== d) o.open = false; }); var i = d.querySelector('input'); if (i) i.focus(); }
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = 'Menu'; toggle.focus(); }
+  });
+  document.addEventListener('click', function (e) { drops.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    drops.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } });
+  });
+  // "Find a page" filter
+  document.querySelectorAll('[data-filter]').forEach(function (box) {
+    var input = box.querySelector('input'), items = box.querySelectorAll('li');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      items.forEach(function (li) { li.hidden = q && li.textContent.toLowerCase().indexOf(q) === -1; });
     });
-  }
+  });
+  // FAQ accordion: open without JS; with JS, collapsed until a question is pressed.
+  document.querySelectorAll('[data-accordion] .faq-q').forEach(function (btn) {
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.setAttribute('aria-expanded', 'false'); panel.hidden = true;
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open)); panel.hidden = open;
+    });
+  });
 
   // Preselect service on the quote form from ?service= (a link parameter, never a submitted value)
   var svc = document.getElementById('service');
@@ -62,7 +79,7 @@
         var html = '<strong>Please fix ' + bad.length + (bad.length === 1 ? ' entry' : ' entries') + ':</strong><ul>';
         bad.forEach(function (b) {
           var w = fieldWrap(b.el), lab = w && w.querySelector('label,.label');
-          var name = lab ? lab.textContent.replace('*', '').trim() : b.el.name;
+          var name = b.el.getAttribute('data-summary') || (lab ? lab.textContent.replace('*', '').trim() : b.el.name);
           html += '<li><a href="#' + b.el.id + '">' + name.replace(/</g, '&lt;') + '</a></li>';
         });
         summary.innerHTML = html + '</ul>';

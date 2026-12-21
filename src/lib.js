@@ -17,38 +17,58 @@ const LR = () => { (log['[LEGAL REVIEW]']=log['[LEGAL REVIEW]']||new Set()).add(
 const mail = a => `<a href="mailto:${a}">${a}</a>`;
 const phoneLink = () => has('phoneE164') ? `<a href="tel:${esc(F.phoneE164.value)}">${esc(F.phone.value)}</a>` : ph('phone');
 
-const mark = `<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="18.5" fill="#080808" stroke="#E9BC59" stroke-width="2"/><text x="20" y="25.5" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-weight="700" font-size="16" fill="#E9BC59">SK</text></svg>`;
+const PREVIEW = process.argv.includes('--preview');
+const markLogo = (cls='brand-mark') => `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="18.5" fill="#080808" stroke="#E9BC59" stroke-width="2"/><text x="20" y="25.5" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="700" font-size="14" fill="#E9BC59">SK</text></svg>`;
+const mark = markLogo();
+const I = {
+ phone:'<path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ menu:'<path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ apply:'<path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 3v5h5M10 13h6M10 17h6" stroke="currentColor" stroke-width="2"/>',
+ quote:'<path d="M4 4h16v13H8l-4 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="2"/>',
+ check:'<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ chev:'<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const icon = (n, cls='icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${I[n]}</svg>`;
+// Call target: tel: once the phone number is confirmed, otherwise the contact page.
+const callHref = () => has('phoneE164') ? `tel:${esc(F.phoneE164.value)}` : '/contact';
+const callLabel = () => has('phone') ? `Call us` : 'Contact us';
 
-const NAV = [['/services','Services'],['/about','About'],['/careers','Careers'],['/contact','Contact']];
+const NAV = [['/careers','Drive for us'],['/services','Shippers'],['/about','About'],['/contact','Contact']];
+const ALL = [['/','Home'],['/careers','Drive for us: start your application'],['/quotes','Request a freight quote'],['/services','Services for shippers'],
+ ['/services/freight-transportation','Freight transportation'],['/services/logistics-coordination','Logistics coordination'],['/services/business-transportation','Business transportation'],
+ ['/about','About SK Carriers'],['/contact','Contact'],['/privacy','Privacy policy'],['/privacy/applicants','Applicant privacy notice'],['/terms','Terms of use'],['/accessibility','Accessibility']];
+const shipperPage = p => p === '/quotes' || p.startsWith('/services');
+const ctaPair = (path, cls='btn btn-sm') => shipperPage(path)
+ ? `<a class="${cls}" href="/quotes">${icon('quote')}Request a quote</a><a class="${cls}" href="${callHref()}">${icon('phone')}${callLabel()}</a>`
+ : `<a class="${cls}" href="/careers#apply">${icon('apply')}Apply now</a><a class="${cls}" href="${callHref()}">${icon('phone')}${callLabel()}</a>`;
 
-function header(path){
+function header(path, list){
   const cur = p => (path===p || path.startsWith(p+'/')) ? ' aria-current="page"' : '';
+  const trail = [['/','Home'], ...(list||[])];
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="/">${mark}<span>${F.brandName}<small>${esc(F.descriptor)}</small></span></a>
-<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav class="site-nav" id="site-nav" aria-label="Main"><ul>
-${NAV.map(([h,t])=>`<li><a href="${h}"${cur(h)}>${t}</a></li>`).join('\n')}
-<li><a class="btn btn-gold" href="/quotes"${cur('/quotes')}>Request a quote</a></li>
-</ul></nav></div></header>`;
+<nav class="main-nav" aria-label="Main"><ul>${NAV.map(([h,t])=>`<li><a href="${h}"${cur(h)}>${t}</a></li>`).join('')}</ul></nav>
+<div class="tools">
+<details class="t-search"><summary aria-label="Find a page">${icon('search')}</summary><div class="drop" data-filter>
+<label for="page-filter">Find a page</label><input type="text" id="page-filter" autocomplete="off" placeholder="Type to filter">
+<ul>${ALL.map(([h,t])=>`<li><a href="${h}">${t}</a></li>`).join('')}</ul></div></details>
+<a class="tool" href="${callHref()}" aria-label="${has('phone')?'Call us':'Contact us'}">${icon('phone')}</a>
+<details><summary aria-label="Menu">${icon('menu')}</summary><div class="drop"><ul>${ALL.map(([h,t])=>`<li><a href="${h}">${t}</a></li>`).join('')}</ul></div></details>
+</div></div></header>
+<nav class="crumb-bar" aria-label="Breadcrumb"><div class="wrap"><ol>${trail.map((c,i)=> i===trail.length-1 ? `<li aria-current="page">${c[1]}</li>` : `<li><a href="${c[0]==='/'?'/':c[0]}">${c[1]}</a></li>`).join('')}</ol></div></nav>
+<div class="cta-strip"><div class="wrap">${ctaPair(path,'btn')}</div></div>`;
 }
 
-function footer(){
+function footer(path){
   return `<footer class="site-footer"><div class="wrap"><div class="foot-grid">
-<div><a class="brand" href="/">${mark}<span>${F.brandName}<small>${esc(F.descriptor)}</small></span></a>
-<ul>
-<li>Quotes: ${mail(F.quotesEmail)}</li>
-<li>General: ${mail(F.contactEmail)}</li>
-<li>Phone: ${phoneLink()}</li>
-<li>${ph('address')}</li>
-</ul></div>
-<nav aria-label="Shippers"><h2>Shippers</h2><ul>
-<li><a href="/quotes">Request a quote</a></li><li><a href="/services">All services</a></li>
-<li><a href="/services/freight-transportation">Freight transportation</a></li>
-<li><a href="/services/logistics-coordination">Logistics coordination</a></li>
-<li><a href="/services/business-transportation">Business transportation</a></li></ul></nav>
+<div><a class="brand" href="/">${markLogo()}<span>${F.brandName}<small>${esc(F.descriptor)}</small></span></a>
+<ul><li>Quotes: ${mail(F.quotesEmail)}</li><li>General: ${mail(F.contactEmail)}</li><li>Phone:&nbsp;${phoneLink()}</li><li>${ph('address')}</li></ul></div>
+<nav aria-label="Drivers and shippers"><h2>Work with us</h2><ul>
+<li><a href="/careers">Drive for us</a></li><li><a href="/quotes">Request a quote</a></li><li><a href="/services">Services</a></li></ul></nav>
 <nav aria-label="Company"><h2>Company</h2><ul>
-<li><a href="/about">About</a></li><li><a href="/careers">Apply to drive</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
 ${F.verifyPagePublished ? '<li><a href="/verify">Verify us</a></li>' : '<!-- Verify us link: set verifyPagePublished in src/facts.js -->'}</ul></nav>
 <nav aria-label="Legal"><h2>Legal</h2><ul>
 <li><a href="/privacy">Privacy</a></li><li><a href="/privacy/applicants">Applicant privacy notice</a></li>
@@ -57,13 +77,11 @@ ${F.verifyPagePublished ? '<li><a href="/verify">Verify us</a></li>' : '<!-- Ver
 </div>
 <div class="foot-legal"><span>&copy; ${YEAR} ${F.brandName} &middot; ${esc(F.descriptor)}</span>
 <span>USDOT ${ph('usdot')} &middot; MC ${ph('mc')}</span></div>
-</div></footer>`;
+</div></footer>
+<div class="bottom-bar">${ctaPair(path,'btn')}</div>`;
 }
 
-function crumbs(list){
-  if(!list) return '';
-  return `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${list.map((c,i)=> i===list.length-1 ? `<li aria-current="page">${c[1]}</li>` : `<li><a href="${c[0]}">${c[1]}</a></li>`).join('')}</ol></nav>`;
-}
+function crumbs(){ return ''; } // breadcrumbs now live in the bar under the header
 function crumbLd(list){
   const items=[['/', 'Home'],...list];
   return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items.map((c,i)=>({"@type":"ListItem","position":i+1,"name":c[1],"item":F.siteUrl+(c[0]==='/'?'/':c[0])}))};
@@ -101,26 +119,30 @@ ${noindex?'<meta name="robots" content="noindex, nofollow">\n':''}<meta property
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/analytics.js" defer></script>
 ${lds.map(o=>`<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head>
 <body${conversion?` data-conversion="${conversion}"`:''}>
-${header(path)}
+${header(path, crumbsList)}
 <main id="main" tabindex="-1">
 ${body}
 </main>
-${footer()}
+${footer(path)}
 </body>
 </html>
 `;
   return html;
 }
-function hero({eyebrow, h1, lead, list, extra=''}){
-  return `<section class="page-hero"><div class="wrap">${crumbs(list)}<p class="route">${eyebrow}</p><h1>${h1}</h1>${lead?`<p class="lead">${lead}</p>`:''}${extra}</div></section>`;
+function hero({h1, lead, extra=''}){
+  return `<section class="page-hero on-dark"><div class="wrap"><h1>${h1}</h1>${lead?`<p class="lead">${lead}</p>`:''}${extra}</div></section>`;
 }
-function faq(items){ return `<div class="faq">${items.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`; }
+let faqN = 0;
+function faq(items){
+  return `<div class="faq" data-accordion>${items.map(([q,a])=>{ const id='faq-'+(++faqN);
+    return `<div class="faq-item"><h3><button type="button" class="faq-q" aria-expanded="true" aria-controls="${id}">${icon('check')}<span>${q}</span>${icon('chev','chev')}</button></h3><div class="faq-a" id="${id}" role="region"><p>${a}</p></div></div>`; }).join('')}</div>`;
+}
 function setCurrent(p){ current=p; }
-module.exports = { F, esc, ph, phText, LR, mail, phoneLink, page, hero, faq, crumbs, orgLd, setCurrent, log, has, YEAR };
+module.exports = { PREVIEW, icon, callHref, callLabel, ctaPair, F, esc, ph, phText, LR, mail, phoneLink, page, hero, faq, crumbs, orgLd, setCurrent, log, has, YEAR };
