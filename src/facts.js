@@ -21,8 +21,8 @@ module.exports = {
   phoneE164:        { label: 'phone number', value: null },          // tel: format, e.g. "+15555550100"
   address:          { label: 'business address or base city', value: null },
   hours:            { label: 'office hours', value: null },
-  operatingStatus:  { label: 'carrier, broker or both', value: null },
-  serviceArea:      { label: 'service area (states or regions)', value: null },
+  operatingStatus:  { label: 'carrier, broker or both', value: 'a carrier' },
+  serviceArea:      { label: 'service area (states or regions)', value: 'the United States' },
   coverage:         { label: 'local, regional or long-distance coverage', value: null },
   equipment:        { label: 'equipment and trailer types', value: null },
   freightAccepted:  { label: 'freight types accepted', value: null },

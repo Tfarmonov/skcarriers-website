@@ -65,7 +65,7 @@ ${steps()}
 <div class="head-block"><p class="route">FAQ</p><h2>Questions shippers ask</h2></div>
 ${faq([
  ['Are you a carrier or a broker?', `${F.brandName} operates as ${ph('operatingStatus')}.`],
- ['Where do you operate?', `${ph('serviceArea')}. Coverage: ${ph('coverage')}.`],
+ ['Where do you operate?', `We serve customers across ${ph('serviceArea')}. Coverage: ${ph('coverage')}.`],
  ['How fast will I hear back on a quote?', `We aim to reply within ${ph('responseTime')}. For anything urgent, email ${mail(F.quotesEmail)}.`],
  ['What do you need to quote my shipment?', 'Pickup and delivery locations, the pickup date, an estimated weight, the number of pallets or pieces, and anything unusual about the freight.'],
  ['Does submitting the form book my shipment?', 'No. A quote request is not a booking or a contract. Rates and acceptance are confirmed in writing.'],
