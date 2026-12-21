@@ -66,7 +66,7 @@ const verify = { path:'/verify', title:'Verify SK Carriers: Official Details and
 </div></section>`}); } };
 
 const thanks = (slug, conv, title, desc, h1, steps) => ({ path:'/thank-you/'+slug, title, desc, noindex:true, conversion:conv,
- render(){ return page({...this, body: `<section class="page-hero"><div class="wrap thanks"><p class="route">Submission received</p><h1>${h1}</h1><ol class="checks">${steps()}</ol><div class="btn-row"><a class="btn btn-gold" href="/">Back to the homepage</a></div></div></section>`}); } });
+ render(){ return page({...this, body: `<section class="page-hero"><div class="wrap thanks"><h1>${h1}</h1><ol class="checks">${steps()}</ol><div class="btn-row"><a class="btn btn-gold" href="/">Back to the homepage</a></div></div></section>`}); } });
 const tyQuote = thanks('quote','quote_submitted','Quote Request Received: What Happens Next | SK Carriers','Your quote request reached SK Carriers. Here is what happens next, how long a reply usually takes, and how to add anything you forgot to include in the form.','Thanks. We have your quote request.',
  () => `<li>We review your shipment details.</li><li>Expect a reply within ${ph('responseTime')}.</li><li>Forgot something? Email ${mail(F.quotesEmail)}.</li><li>Nothing is booked until you confirm the rate in writing.</li>`);
 const tyContact = thanks('contact','contact_submitted','Your Message Was Received: Next Steps | SK Carriers','Your message reached SK Carriers. Here is what happens next and how to reach us by email if you need to add anything or follow up on your question.','Thanks. Your message is in.',
@@ -76,6 +76,6 @@ const tyCareers = thanks('careers','application_submitted','Application Started 
 
 const notFound = { path:'/404', file:'404.html', title:'Page Not Found | SK Carriers Transportation & Logistics', noindex:true,
  desc:'That page is not on the SK Carriers website. Request a freight quote, start a driver application, or head back to the homepage to find what you were looking for.',
- render(){ return page({...this, body:`<section class="page-hero"><div class="wrap thanks"><p class="route">Wrong turn</p><h1>Page not found.</h1><p class="lead">That page is not here. Try one of these instead.</p><div class="btn-row"><a class="btn btn-gold" href="/quotes">Request a quote</a><a class="btn btn-line" href="/careers">Apply to drive</a><a class="btn btn-line" href="/">Homepage</a></div></div></section>`}); } };
+ render(){ return page({...this, body:`<section class="page-hero"><div class="wrap thanks"><h1>Page not found.</h1><p class="lead">That page is not here. Try one of these instead.</p><div class="btn-row"><a class="btn btn-gold" href="/quotes">Request a quote</a><a class="btn btn-line" href="/careers">Apply to drive</a><a class="btn btn-line" href="/">Homepage</a></div></div></section>`}); } };
 
 module.exports = { privacy, applicants, terms, a11y, verify, tyQuote, tyContact, tyCareers, notFound };

@@ -9,7 +9,7 @@ const CHECK = process.argv.includes('--check-launch');
 const BASE = '/skcarriers-website';
 const OUT = path.join(__dirname, '..', PREVIEW ? 'dist-preview' : 'site');
 const STATIC = path.join(__dirname, 'static');
-if (PREVIEW) fs.rmSync(OUT, { recursive: true, force: true });
+fs.rmSync(OUT, { recursive: true, force: true }); // both outputs are fully generated
 
 // Preview rewriting: prefix every root-relative URL with BASE. Page URLs become folder URLs with a
 // trailing slash (services/index.html), so /services and /services/... both work on GitHub Pages.
@@ -28,10 +28,10 @@ function previewize(html) {
   html = html.replace('</head>', `<link rel="stylesheet" href="${BASE}/assets/css/preview.css">\n<script src="${BASE}/assets/js/preview.js" defer></script>\n</head>`);
   html = html.replace(/(<body[^>]*>)/, '$1\n<div class="preview-banner" role="note">Preview, not the live site.</div>');
   // Forms: no action, no method, no Netlify attributes, disabled submit. Nothing can be sent.
-  html = html.replace(/<form name="(\w+)" method="POST" action="[^"]*" data-netlify="true" netlify-honeypot="bot-field" data-validate(?: enctype="multipart\/form-data")?>/g,
+  html = html.replace(/<form name="([\w-]+)" method="POST" action="[^"]*" data-netlify="true" netlify-honeypot="bot-field" data-validate(?: enctype="multipart\/form-data")?>/g,
     (_, n) => `<form name="${n}" data-preview-disabled aria-describedby="${n}-preview-off">\n<p class="preview-off" id="${n}-preview-off" role="status">Forms are turned off in this preview.</p>`);
-  html = html.replace(/<input type="hidden" name="form-name" value="\w+">\n?/g, '');
-  html = html.replace(/<button class="btn btn-gold" type="submit">([^<]*)<\/button>/g, '<button class="btn btn-gold" type="submit" disabled>$1 (off in preview)</button>');
+  html = html.replace(/<input type="hidden" name="form-name" value="[\w-]+">\n?/g, '');
+  html = html.replace(/<button class="([^"]*)" type="submit">([\s\S]*?)<\/button>/g, '<button class="$1" type="submit" disabled>$2 (off in preview)</button>');
   return html;
 }
 function copyStatic(src, dst) {
@@ -121,7 +121,7 @@ if (CHECK && !PREVIEW) {
     const f = path.join(d, e.name);
     if (e.isDirectory()) return walk(f);
     if (!/\.(html|txt|xml|webmanifest)$|^_(headers|redirects)$/.test(e.name)) return;
-    const t = fs.readFileSync(f, 'utf8'); let m; const re = /\[CONFIRM: [^\]]+\]|\[LEGAL REVIEW\]/g;
+    const t = fs.readFileSync(f, 'utf8'); let m; const re = /\[CONFIRM: [^\]]+\]|\[PLACEHOLDER: [^\]]+\]|\[LEGAL REVIEW\]/g;
     while ((m = re.exec(t))) found.push(`${path.relative(OUT, f)}: ${m[0]}`);
   });
   walk(OUT);
