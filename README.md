@@ -74,7 +74,7 @@ Operating authority and insurance filings; BOC-3 process agent; Unified Carrier 
 | `netlify.app` redirect | Needs owner (subdomain) |
 | DMARC, MFA, registrar lock | Needs owner |
 | Legal name, USDOT, MC on footer, About, Contact, Verify | Needs owner |
-| Carrier vs broker wording | Needs owner, then legal review |
+| Carrier vs broker wording | Owner confirmed carrier (`operatingStatus` in `src/facts.js`); Needs legal review |
 | `/verify` page published | Built; Needs owner |
 | Privacy policy, applicant notice, terms | Needs legal review |
 | Quote estimate notice, EEO statement | Needs legal review |
