@@ -1,16 +1,32 @@
 # SK Carriers website
 
-Static HTML/CSS/vanilla JS for Netlify. **Netlify runs no build step** and publishes `site/` as-is.
-`src/` holds a small Node generator so every company fact lives in one file (`src/facts.js`).
+Static HTML/CSS/vanilla JS. **Edit `src/`, never `site/` or `dist-preview/` by hand.**
+- `src/facts.js`: every company fact. `null` renders as a visible `[CONFIRM: ...]` placeholder.
+- `src/*.js`: page templates and the generator. `src/static/`: CSS, JS, fonts and icons, copied as-is.
+- `src/preview-static/`: preview-only banner styles and the form blocker.
 
-## Deploy
-1. Connect this folder or repo to the existing Netlify site (`netlify.toml` sets `publish = "site"`).
-2. Deploy, then check `https://www.skcarriers.com/`, `/quotes`, `/careers` and `/contact`.
+## Two outputs
 
-## Replace placeholders
-1. Open `src/facts.js`, put each **confirmed** value in place of `null`, and flip switches only when the owner confirms them (`credentialsConfirmed`, `verifyPagePublished`, `marketingTexts`, `resumeUploadEnabled`).
-2. Run `node src/build.js` (Node 18+). It rewrites `site/` and `PLACEHOLDERS.md`, then checks titles, descriptions, H1s, inline styles and base64.
-3. Never copy details from third-party carrier directories: several unrelated carriers share this name.
+| | Live site | Preview |
+|---|---|---|
+| URL | https://www.skcarriers.com/ | https://tfarmonov.github.io/skcarriers-website/ |
+| Host | Netlify (forms live here) | GitHub Pages |
+| Folder | `site/` (committed) | `dist-preview/` (git-ignored, built in CI) |
+| Build | `node src/build.js` | `node src/build.js --preview` |
+| Deploys | Netlify, from `site/` (`netlify.toml`), no build step | `.github/workflows/pages-preview.yml` on push to `main` or a manual run |
+| Forms | Netlify Forms with honeypot and a thank-you page per form | Turned off: no action, disabled buttons, submissions blocked in JS |
+| Search engines | Indexed | `noindex` on every page, plus a "Preview, not the live site" banner |
+
+The preview prefixes every root-relative URL with `/skcarriers-website` and writes each page as `folder/index.html`, so `/services` and `/services/freight-transportation` both work on GitHub Pages. No custom domain or CNAME is set for Pages. The domain stays on Netlify.
+
+**One-time setup:** GitHub > Settings > Pages > Build and deployment > Source = **GitHub Actions**. Then run the "Pages preview" workflow from the Actions tab, or push to `main`.
+
+## Launch steps (live site)
+1. **Fill in facts:** put confirmed values in `src/facts.js`. Leave unknowns `null`, and never copy details from carriers with similar names. Flip switches only when the owner confirms them.
+2. **Legal review:** the company's lawyer reviews every `[LEGAL REVIEW]` draft (privacy, applicant notice, terms, accessibility, quote notice, EEO). Replace the drafts with approved text in `src/`.
+3. **Pass the launch check:** `node src/build.js --check-launch` rebuilds `site/` and exits non-zero while any `[CONFIRM: ...]` or `[LEGAL REVIEW]` marker is left, listing each one. It is not run in the preview workflow.
+4. **Commit `site/`** and connect the repo to the existing Netlify site (publish directory `site`, no build command).
+5. **Test all three forms** on the live domain (below).
 
 ## Test forms (after each deploy)
 - Netlify UI > Forms: `quotes`, `contact` and `careers` must all be listed. Enable spam filtering.
