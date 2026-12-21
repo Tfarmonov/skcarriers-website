@@ -1,0 +1,18 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+# HSTS is already sent by Netlify on the custom domain; it is left unchanged here. Do not add "preload" without the owner's approval.
+# When GA4 is enabled, add https://www.googletagmanager.com to script-src and
+# https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com to connect-src and img-src.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/thank-you/*
+  X-Robots-Tag: noindex, nofollow
+
+/verify
+  X-Robots-Tag: noindex, nofollow

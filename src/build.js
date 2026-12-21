@@ -1,0 +1,66 @@
+// Run: node src/build.js   (renders /site from src/facts.js; Netlify itself needs no build step)
+const fs = require('fs'), path = require('path');
+const L = require('./lib'); const { F, log, setCurrent, has } = L;
+const M = require('./pages-main'), FM = require('./pages-forms'), O = require('./pages-other');
+const OUT = path.join(__dirname, '..', 'site');
+const pages = [M.home, M.servicesIndex, ...M.SERVICES.map(s => M.serviceDetail(s[0])), M.about, FM.quotes, FM.careers, FM.contact,
+  O.privacy, O.applicants, O.terms, O.a11y, O.verify, O.tyQuote, O.tyContact, O.tyCareers, O.notFound];
+const problems = [], seenT = {}, seenD = {};
+for (const p of pages) {
+  setCurrent(p.path);
+  const html = p.render();
+  const file = p.file || (p.path === '/' ? 'index.html' : p.path.slice(1) + '.html');
+  fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
+  fs.writeFileSync(path.join(OUT, file), html);
+  const h1 = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1 !== 1) problems.push(`${p.path}: ${h1} h1`);
+  if (p.title.length < 45 || p.title.length > 62) problems.push(`${p.path}: title ${p.title.length} chars`);
+  if (p.desc.length < 140 || p.desc.length > 165) problems.push(`${p.path}: description ${p.desc.length} chars`);
+  if (seenT[p.title]) problems.push('duplicate title ' + p.title); seenT[p.title] = 1;
+  if (seenD[p.desc]) problems.push('duplicate desc ' + p.path); seenD[p.desc] = 1;
+  if (/style=|base64/.test(html)) problems.push(`${p.path}: inline style or base64`);
+}
+const w = (f, s) => { fs.mkdirSync(path.dirname(path.join(OUT, f)), { recursive: true }); fs.writeFileSync(path.join(OUT, f), s); };
+const indexed = pages.filter(p => !p.noindex);
+w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map(p => `  <url><loc>${F.siteUrl}${p.path === '/' ? '/' : p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+w('robots.txt', `User-agent: *\nDisallow: /thank-you/\nDisallow: /verify\n\nSitemap: ${F.siteUrl}/sitemap.xml\n`);
+w('llms.txt', `# ${F.brandName}\n\n> ${F.brandName} (${F.descriptor}). Freight transportation, logistics coordination and business transportation. Quote requests: ${F.quotesEmail}. General: ${F.contactEmail}.\n\n## Pages\n${indexed.map(p => `- [${p.title}](${F.siteUrl}${p.path === '/' ? '/' : p.path}): ${p.desc}`).join('\n')}\n`);
+const exp = new Date(Date.UTC(2027, 11, 1)).toISOString().replace('.000', '');
+w('.well-known/security.txt', `Contact: mailto:${has('securityEmail') ? F.securityEmail.value : '[CONFIRM: security contact email]'}\nExpires: ${exp}\nPreferred-Languages: en\nCanonical: ${F.siteUrl}/.well-known/security.txt\n`);
+if (!has('securityEmail')) (log['[CONFIRM: security contact email]'] = log['[CONFIRM: security contact email]'] || new Set()).add('/.well-known/security.txt');
+w('_headers', `/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+# HSTS is already sent by Netlify on the custom domain; it is left unchanged here. Do not add "preload" without the owner's approval.
+# When GA4 is enabled, add https://www.googletagmanager.com to script-src and
+# https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com to connect-src and img-src.
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/thank-you/*
+  X-Robots-Tag: noindex, nofollow
+
+/verify
+  X-Robots-Tag: noindex, nofollow
+`);
+w('_redirects', `# Old shared thank-you page
+/thank-you   /   301
+
+# Send the netlify.app duplicate to the main domain. Replace the subdomain, then remove the leading "#".
+# https://[CONFIRM: netlify subdomain].netlify.app/*   https://www.skcarriers.com/:splat   301!
+`);
+(log['[CONFIRM: netlify subdomain]'] = log['[CONFIRM: netlify subdomain]'] || new Set()).add('/_redirects');
+w('site.webmanifest', JSON.stringify({ name: F.brandName, short_name: 'SK Carriers', start_url: '/', display: 'browser', background_color: '#080808', theme_color: '#080808',
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }, null, 2));
+// placeholder list
+log['[CONFIRM: original logo files]']=new Set(['header and footer (SK monogram stands in)']);
+log['[CONFIRM: real photos with permission]']=new Set(['home hero (route illustration stands in)']);
+const rows = Object.keys(log).sort().map(k => `| \`${k}\` | ${[...log[k]].sort().join(', ')} |`);
+fs.writeFileSync(path.join(__dirname, '..', 'PLACEHOLDERS.md'), `# Placeholder list\n\nGenerated by \`node src/build.js\`. Each \`[CONFIRM: ...]\` comes from a \`null\` value in \`src/facts.js\`; fill it there and rebuild.\n\n| Placeholder | Pages |\n|---|---|\n${rows.join('\n')}\n`);
+// manual items not rendered in pages
+console.log(`Built ${pages.length} pages. ${Object.keys(log).length} distinct placeholders.`);
+console.log(problems.length ? 'PROBLEMS:\n' + problems.join('\n') : 'Checks passed: one h1 each, title/description lengths, unique, no inline styles or base64.');

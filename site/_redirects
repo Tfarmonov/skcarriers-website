@@ -1,0 +1,5 @@
+# Old shared thank-you page
+/thank-you   /   301
+
+# Send the netlify.app duplicate to the main domain. Replace the subdomain, then remove the leading "#".
+# https://[CONFIRM: netlify subdomain].netlify.app/*   https://www.skcarriers.com/:splat   301!
