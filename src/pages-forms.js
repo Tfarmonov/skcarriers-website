@@ -1,4 +1,4 @@
-const { F, esc, ph, LR, mail, phoneLink, page, hero } = require('./lib');
+const { F, esc, ph, LR, mail, phoneLink, page, hero, PREVIEW } = require('./lib');
 const f = (id,label,{type='text',req=false,full=false,max=120,ac='',hint='',extra='',ph:pl=''}={}) =>
  `<div class="field${full?' full':''}"><label for="${id}">${label}${req?' <span class="req" aria-hidden="true">*</span>':''}</label>
 ${type==='textarea'?`<textarea id="${id}" name="${id}" maxlength="${max}"${req?' required':''}${hint?` aria-describedby="${id}-hint"`:''}${extra}></textarea>`
@@ -54,7 +54,11 @@ const careers = { path:'/careers', title:'CDL Driver Jobs: Start Your Applicatio
 <div><h2>Requirements</h2><ul class="checks"><li>${ph('driverReqs')}</li></ul>
 <h2>How hiring works</h2><ol class="checks"><li>Start your application with the short form below.</li><li>We review it and contact you.</li><li>If we move forward, we will send you a separate, complete driver application through a secure system.</li></ol></div>
 </div></section>
-<section class="section light" id="apply"><div class="wrap form-layout">
+<section class="section light" aria-labelledby="open-title"><div class="wrap"><div class="section-head"><h2 id="open-title">Open positions</h2></div>
+<ul class="grid g3 job-list">${(F.jobs&&F.jobs.length) ? F.jobs.map(j=>`<li class="card"><h3><a href="/careers/${j.slug}">${esc(j.title)}</a></h3><p>${esc([j.remote?'Remote':[j.city,j.region].filter(Boolean).join(', '), j.routes].filter(Boolean).join(' · '))}</p><a class="text-link" href="/careers/${j.slug}">${esc(j.title)} details &rarr;</a></li>`).join('')
+ : `<li class="card"><h3>${ph('openPositions')}</h3><p>${PREVIEW?'<a href="/careers/sample-driver-job">See how a job page will look</a>':'Start an application below and we will contact you when a position fits.'}</p></li>`}
+${F.dispatcherHiring||PREVIEW ? '<li class="card"><h3><a href="/careers/dispatchers">Truck dispatcher jobs</a></h3><p>Office and dispatch roles.</p></li>' : ''}</ul></div></section>
+<section class="section" id="apply"><div class="wrap form-layout">
 <div class="form-card"><h2>Start your application</h2>${netlify('careers','/thank-you/careers',true)}
 <fieldset><legend>About you</legend><div class="fields">
 ${f('full-name','Full name',{req:true,ac:'name'})}${f('email','Email address',{type:'email',req:true,ac:'email',max:254})}

@@ -48,9 +48,16 @@ function copyStatic(src, dst) {
 }
 // Pages marked preview:true (for example dispatcher jobs while dispatcherHiring is false) are left out of the live site.
 const pages = [M.home, M.servicesIndex, ...M.SERVICES.map(s => M.serviceDetail(s[0])), M.about, FM.quotes, FM.careers, FM.contact,
-  G.partners, G.safety, G.dispatchers,
+  G.partners, G.safety, G.dispatchers, ...G.jobPages,
   O.privacy, O.applicants, O.terms, O.a11y, O.verify, O.tyQuote, O.tyContact, O.tyCareers, G.tyPartner, O.notFound].filter(p => PREVIEW || !p.preview);
 const problems = [], seenT = {}, seenD = {};
+// Expired or incomplete job postings must never go live (Google's job posting rules).
+const today = new Date().toISOString().slice(0, 10);
+for (const j of (F.jobs || [])) {
+  for (const k of ['slug','title','description','datePosted']) if (!j[k]) problems.push(`job ${j.slug||'?'}: missing ${k}`);
+  if (!j.city && !j.remote) problems.push(`job ${j.slug}: needs city and region, or remote: true`);
+  if (j.validThrough && j.validThrough < today) problems.push(`job ${j.slug}: validThrough ${j.validThrough} has passed; remove the job`);
+}
 for (const p of pages) {
   setCurrent(p.path);
   const html = p.render();

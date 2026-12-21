@@ -106,4 +106,45 @@ const tyPartner = { path:'/thank-you/partner', title:'Partnership Request Receiv
 <li>We review your lanes and freight and reply within ${ph('responseTime')}.</li><li>We exchange setup paperwork by email after we confirm who you are.</li><li>Have a load now? <a href="/quotes">Request a quote</a> or email ${mail(F.quotesEmail)}.</li></ol>
 <div class="btn-row"><a class="btn" href="/">Back to the homepage</a></div></div></section>`}); } };
 
-module.exports = { partners, safety, dispatchers, tyPartner };
+// ---------- Job detail pages (one per real opening in F.jobs) ----------
+// Google job posting markup: required title, description, datePosted, hiringOrganization, jobLocation
+// (or jobLocationType TELECOMMUTE with applicantLocationRequirements). baseSalary only with HOUR/DAY/WEEK/MONTH/YEAR.
+// Re-check https://developers.google.com/search/docs/appearance/structured-data/job-posting and the Rich Results Test before launch.
+const SALARY_UNITS = ['HOUR','DAY','WEEK','MONTH','YEAR'];
+const PHJ = (t, path) => { const { log } = require('./lib'); const k = `[PLACEHOLDER: ${t}]`; (log[k] = log[k] || new Set()).add(path); return `<span class="ph">${esc(k)}</span>`; };
+function jobLd(j){
+  const org = {"@type":"Organization","name":has('legalName')?F.legalName.value:F.brandName,"sameAs":F.siteUrl+'/',"logo":F.siteUrl+'/icon-512.png'};
+  const o = {"@context":"https://schema.org/","@type":"JobPosting","title":j.title,"description":`<p>${esc(j.description)}</p>`+(j.requirements&&j.requirements.length?`<ul>${j.requirements.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''),
+    "datePosted":j.datePosted,"hiringOrganization":org};
+  // directApply is left out: the site form is a short interest form, and the full driver application comes later.
+  if (j.employmentType) o.employmentType = j.employmentType;
+  if (j.validThrough) o.validThrough = j.validThrough + 'T23:59';
+  if (j.remote) { o.jobLocationType = 'TELECOMMUTE'; o.applicantLocationRequirements = {"@type":"Country","name":"USA"}; }
+  if (j.city) o.jobLocation = {"@type":"Place","address":{"@type":"PostalAddress","addressLocality":j.city,"addressRegion":j.region,...(j.postalCode?{postalCode:j.postalCode}:{}),"addressCountry":"US"}};
+  if (j.payMin && SALARY_UNITS.includes(j.payUnit)) o.baseSalary = {"@type":"MonetaryAmount","currency":"USD","value":{"@type":"QuantitativeValue",...(j.payMax?{minValue:j.payMin,maxValue:j.payMax}:{value:j.payMin}),"unitText":j.payUnit}};
+  return o;
+}
+const SAMPLE_JOB = { slug:'sample-driver-job', sample:true };
+const jobPage = j => { const path = '/careers/' + j.slug; const S = j.sample;
+ const v = (k, label) => S ? PHJ(label, path) : esc(j[k] || '');
+ const title = S ? 'Sample Driver Job Page: Layout Preview Only | SK Carriers' : `${j.title}${j.city?', '+j.city+' '+j.region:''} | SK Carriers`.slice(0, 62);
+ return { path, preview:S, title,
+  desc: S ? 'Preview of how each open SK Carriers driving job will look: route, home time, equipment, pay, benefits and requirements, with an apply button. Not a real job.'
+          : `${j.title} at SK Carriers. ${j.routes||''}. ${j.homeTime||''}. ${j.payText||''}. See requirements and benefits, then start your application.`.replace(/\. \./g,'.').slice(0,160),
+  render(){ const list=[['/careers','Careers'],[path, S?'Sample job':j.title]]; return page({...this, crumbsList:list, ld: S ? [] : [jobLd(j)], body: hero({h1: S ? 'Sample driving job' : esc(j.title),
+   lead: S ? `This page shows the layout for each real opening. ${PHJ('job title, location and one-line summary', path)}` : esc([j.routes, j.homeTime].filter(Boolean).join('. ')),
+   extra:`<div class="btn-row"><a class="btn" href="/careers#apply">${icon('apply')}Apply for this job</a><a class="btn btn-line" href="${callHref()}">${icon('phone')}${callLabel()}</a></div>`}) + `
+<section class="section"><div class="wrap split">
+<div><h2>The job</h2><dl class="specs"><dt>Location</dt><dd>${S?PHJ('city and state, or remote',path):esc(j.remote?'Remote (United States)':[j.city,j.region].filter(Boolean).join(', '))}</dd>
+<dt>Type</dt><dd>${S?PHJ('full-time, part-time or contract',path):esc((j.employmentType||'').replace('_','-').toLowerCase())}</dd>
+<dt>Routes</dt><dd>${v('routes','route type and lanes')}</dd><dt>Home time</dt><dd>${v('homeTime','home time')}</dd><dt>Equipment</dt><dd>${v('equipment','truck and trailer type')}</dd>
+<dt>Pay</dt><dd>${v('payText','pay range with how it is paid')}</dd><dt>Benefits</dt><dd>${v('benefits','benefits')}</dd>
+${S?'':`<dt>Posted</dt><dd>${esc(j.datePosted)}</dd>`}</dl></div>
+<div><h2>About the job</h2><p>${S?PHJ('full job description written by the owner',path):esc(j.description)}</p>
+<h2>Requirements</h2><ul class="checks">${S?`<li>${PHJ('requirements, one per line',path)}</li>`:(j.requirements||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+</div></section>
+<section class="cta-band"><div class="wrap"><h2>Interested?</h2><p class="center">Start with the short form. If we move forward, we send the full driver application through a secure system.</p><div class="btn-row"><a class="btn" href="/careers#apply">${icon('apply')}Start your application</a></div>
+<p class="muted">${F.brandName} considers all qualified applicants without regard to race, color, religion, sex, national origin, age, disability or any other characteristic protected by law. ${LR()}</p></div></section>`}); } }; };
+const jobPages = (F.jobs && F.jobs.length) ? F.jobs.map(jobPage) : [jobPage(SAMPLE_JOB)];
+
+module.exports = { partners, safety, dispatchers, tyPartner, jobPages };

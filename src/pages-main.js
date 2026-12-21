@@ -119,7 +119,7 @@ const about = { path:'/about', title:'About SK Carriers: Who We Are and How to V
 <section class="section light"><div class="wrap split">
 <div><h2>Our story</h2><p>${ph('companyStory')}</p></div>
 <div><h2>Company details</h2><dl class="specs"><dt>Legal name</dt><dd>${ph('legalName')}</dd><dt>Operating as</dt><dd>${ph('operatingStatus')}</dd><dt>USDOT</dt><dd>${ph('usdot')}</dd><dt>MC</dt><dd>${ph('mc')}</dd><dt>Based in</dt><dd>${ph('address')}</dd><dt>Service area</dt><dd>${ph('serviceArea')}</dd></dl>
-<p class="muted">Check these details on FMCSA's company lookup at <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener">safer.fmcsa.dot.gov</a>.</p></div>
+<p class="muted">Check these details on FMCSA's company lookup at <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener">safer.fmcsa.dot.gov</a>. Insurance and safety details are on our <a href="/safety">safety and compliance page</a>.${F.verifyPagePublished?' To check that someone contacting you really works for us, see <a href="/verify">Verify us</a>.':''}</p></div>
 </div></section>
 <section class="section"><div class="wrap"><div class="head-block"><h2>From request to delivery</h2></div>${steps()}</div></section>
 <section class="cta-band"><div class="wrap"><h2>Work with us or drive with us.</h2><div class="btn-row"><a class="btn btn-gold" href="/quotes">Request a quote</a><a class="btn btn-line" href="/careers">Apply to drive</a></div></div></section>`}); } };

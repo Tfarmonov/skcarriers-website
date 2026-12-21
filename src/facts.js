@@ -68,9 +68,6 @@ module.exports = {
   dispatcherBenefits: { label: 'dispatcher benefits', value: null },
   dispatcherReqs:   { label: 'dispatcher requirements (experience, software)', value: null },
   dispatcherDuties: { label: 'dispatcher main duties', value: null },
-  // Job posting dates (needed for Google job search markup; leave null to omit the markup)
-  jobPostedDate:    { label: 'date the driver job was posted (YYYY-MM-DD)', value: null },
-  jobValidThrough:  { label: 'date the driver job posting ends (YYYY-MM-DD)', value: null },
   // Business profiles and social links (exact URLs only)
   googleProfileUrl: { label: 'Google Business Profile link', value: null },
   socialLinks:      { label: 'social media profile links', value: null }, // array of URLs when confirmed
@@ -88,6 +85,23 @@ module.exports = {
   verifyStatements: { label: 'owner-approved anti-fraud statements', value: null },
   heroPhoto:        { label: 'hero photo (src/static/assets/img/hero.jpg, with permission)', value: null },
   ga4Id:            { label: 'GA4 ID', value: null },
+
+  // ---- Open jobs ----
+  // One entry per REAL, currently open position. Each entry gets its own page at /careers/<slug> with
+  // Google JobPosting markup. Leave the list empty when nothing is open: then no job pages and no job markup
+  // are published (the preview shows one sample page with placeholders). Remove a job the day it is filled,
+  // or set validThrough to that date. Example (do not uncomment until every value is confirmed):
+  // { slug: 'cdl-a-regional-dry-van-driver', title: 'CDL-A Regional Dry Van Driver', employmentType: 'FULL_TIME',
+  //   datePosted: '2027-01-05', validThrough: '2027-03-31',            // validThrough only if the posting has an end date
+  //   city: 'Example City', region: 'TX', postalCode: '75001',          // where the job is based (addressCountry is US)
+  //   remote: false,                                                    // true only for remote jobs such as dispatch
+  //   routes: 'Regional, Texas and neighboring states', homeTime: 'Home every weekend', equipment: '53-foot dry van',
+  //   payMin: 0.60, payMax: 0.70, payUnit: 'MILE',                      // HOUR, DAY, WEEK, MONTH, YEAR or MILE (MILE shows on the page only)
+  //   payText: '60 to 70 cents per mile, paid weekly', benefits: 'Health insurance, paid time off',
+  //   requirements: ['Class A CDL', '1 year of tractor-trailer experience'],
+  //   description: 'Full paragraph describing the job, written by the owner. It must describe the role, not repeat the title.' },
+  jobs: [],
+  openPositions:    { label: 'open driving positions', value: null }, // shown on /careers only while jobs is empty
 
   // ---- Switches (keep false until the owner confirms) ----
   resumeUploadEnabled: false,  // launch blocker: true ONLY after secure upload storage is confirmed
