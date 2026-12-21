@@ -44,6 +44,37 @@ module.exports = {
   workerTypes:      { label: 'company drivers, owner-operators or both', value: null },
   jobLocation:      { label: 'where the driving jobs are based', value: null },
   accommodationContact: { label: 'accommodation request contact', value: null },
+  // Freight partners (shippers and brokers)
+  lanes:            { label: 'main lanes or regions served', value: null },
+  fleetSize:        { label: 'number of trucks and trailers', value: null },
+  capacityNote:     { label: 'how to request capacity or a dedicated lane', value: null },
+  paymentTerms:     { label: 'payment terms and factoring company (if any)', value: null },
+  loadBoards:       { label: 'load boards or broker networks SK is on', value: null },
+  carrierPacketContact: { label: 'who sends the carrier packet', value: null },
+  // Safety and compliance (every item must match the FMCSA record or a document the owner holds)
+  authorityDate:    { label: 'date operating authority was granted', value: null },
+  safetyRating:     { label: 'FMCSA safety rating (Satisfactory, Conditional, Unsatisfactory or Not Rated)', value: null },
+  cargoInsurance:   { label: 'cargo insurance amount', value: null },
+  liabilityInsurance: { label: 'auto liability insurance amount', value: null },
+  drugTesting:      { label: 'drug and alcohol testing program and consortium', value: null },
+  eldProvider:      { label: 'ELD provider', value: null },
+  driverQualification: { label: 'how drivers are screened and qualified before hauling', value: null },
+  maintenanceProgram: { label: 'how trucks are inspected and maintained', value: null },
+  safetyStatement:  { label: 'owner-approved safety statement', value: null },
+  // Dispatcher hiring (only shown if dispatcherHiring is true)
+  dispatcherType:   { label: 'dispatcher role type (in-office, remote, full-time)', value: null },
+  dispatcherLocation: { label: 'where the dispatcher job is based', value: null },
+  dispatcherPay:    { label: 'dispatcher pay range', value: null },
+  dispatcherBenefits: { label: 'dispatcher benefits', value: null },
+  dispatcherReqs:   { label: 'dispatcher requirements (experience, software)', value: null },
+  dispatcherDuties: { label: 'dispatcher main duties', value: null },
+  // Job posting dates (needed for Google job search markup; leave null to omit the markup)
+  jobPostedDate:    { label: 'date the driver job was posted (YYYY-MM-DD)', value: null },
+  jobValidThrough:  { label: 'date the driver job posting ends (YYYY-MM-DD)', value: null },
+  // Business profiles and social links (exact URLs only)
+  googleProfileUrl: { label: 'Google Business Profile link', value: null },
+  socialLinks:      { label: 'social media profile links', value: null }, // array of URLs when confirmed
+
   // Operations / legal
   emailProvider:    { label: 'business email provider', value: null },
   hiringSystem:     { label: 'hiring or applicant tracking system', value: null },
@@ -63,4 +94,5 @@ module.exports = {
   marketingTexts: false,       // true only if the company will send marketing texts
   verifyPagePublished: false,  // true once legal name, USDOT, phone and email domain match FMCSA
   credentialsConfirmed: false, // true once USDOT, MC, insurance and service area are confirmed
+  dispatcherHiring: false,     // true only if the company is actually hiring dispatchers; the page is preview-only until then
 };

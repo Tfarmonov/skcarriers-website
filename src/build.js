@@ -1,7 +1,7 @@
 // Run: node src/build.js   (renders /site from src/facts.js; Netlify itself needs no build step)
 const fs = require('fs'), path = require('path');
 const L = require('./lib'); const { F, log, setCurrent, has } = L;
-const M = require('./pages-main'), FM = require('./pages-forms'), O = require('./pages-other');
+const M = require('./pages-main'), FM = require('./pages-forms'), O = require('./pages-other'), G = require('./pages-growth');
 // Modes: default writes site/ (Netlify, live). --preview writes dist-preview/ (GitHub Pages, under BASE).
 // --check-launch: normal build, then fail if any [CONFIRM: ...] or [LEGAL REVIEW] marker is left in site/.
 const PREVIEW = process.argv.includes('--preview');
@@ -46,8 +46,10 @@ function copyStatic(src, dst) {
     } else fs.copyFileSync(a, b);
   }
 }
+// Pages marked preview:true (for example dispatcher jobs while dispatcherHiring is false) are left out of the live site.
 const pages = [M.home, M.servicesIndex, ...M.SERVICES.map(s => M.serviceDetail(s[0])), M.about, FM.quotes, FM.careers, FM.contact,
-  O.privacy, O.applicants, O.terms, O.a11y, O.verify, O.tyQuote, O.tyContact, O.tyCareers, O.notFound];
+  G.partners, G.safety, G.dispatchers,
+  O.privacy, O.applicants, O.terms, O.a11y, O.verify, O.tyQuote, O.tyContact, O.tyCareers, G.tyPartner, O.notFound].filter(p => PREVIEW || !p.preview);
 const problems = [], seenT = {}, seenD = {};
 for (const p of pages) {
   setCurrent(p.path);

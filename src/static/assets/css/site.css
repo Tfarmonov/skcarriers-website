@@ -246,3 +246,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .chev{flex:none}
 @media (max-width:960px){.hero .wrap > div:first-child{padding-top:0}}
 .lead-form .btn-quiet{color:var(--primary)}
+/* Helpers used by inner pages (services, about, legal, freight partners, safety) */
+.section.light{background:var(--soft)}
+.head-block{text-align:center;margin:0 auto 32px}
+.h3-size{font-size:20px;line-height:28px;text-align:left}
+h2.left,.form-card h2{text-align:left}
+.muted{color:#4B5563;font-size:15px}
+.text-link{display:inline-flex;align-items:center;min-height:44px;font:700 16px var(--ui)}
+.card .stop{display:block;font:700 13px var(--ui);letter-spacing:1px;margin-bottom:8px}
+.btn-line{background:transparent;color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.btn-line:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.section .btn-line,.cta-band .btn-line{color:var(--primary);box-shadow:inset 0 0 0 2px var(--primary)}
+.section .btn-line:hover{background:var(--soft);color:var(--primary)}
+.cta-band{background:var(--white);border-top:1px solid var(--line);padding:48px 0;text-align:center}
+.cta-band .btn-row{justify-content:center}
+.thanks .checks li::before{filter:invert(1)}
+.checks li{display:block;position:relative;padding-left:34px}
+.checks li::before{position:absolute;left:0;top:1px;margin-top:0}
